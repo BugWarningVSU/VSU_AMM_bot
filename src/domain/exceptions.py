@@ -6,3 +6,10 @@ class DomainError(Exception):
 
 class InvalidStudentGroupError(DomainError, ValueError):
     """Raised when student group data is invalid."""
+
+class InvalidUserStateError(DomainError, ValueError):
+    """Raised when user data violates domain rules."""
+
+
+class InvalidSubgroupError(InvalidUserStateError):
+    """Raised when a user has an invalid subgroup."""
