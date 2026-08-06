@@ -11,6 +11,13 @@ def role(self) -> Role:
 def group(self) -> StudentGroup | None:
 def subgroup(self) -> int | None:
 def newsletter_enabled(self) -> bool:
+Методы для управления рассылкой
+def enable_newsletter(self) -> None:
+def disable_newsletter(self) -> None:
+Методы для изменения роли, группы и подгруппы пользователя
+def change_role(self, new_role: Role,  group: StudentGroup | None = None, subgroup: int | None = None) -> None:
+def change_group(self, new_group: StudentGroup) -> None:
+def change_subgroup(self, new_subgroup: int ) -> None:
 '''     
 
 from src.domain.exceptions import (
@@ -90,7 +97,8 @@ class User:
     '''
     def disable_newsletter(self) -> None:
         self.__newsletter_enabled = False
-
+    '''
+    Изменение роли пользователя'''
     def change_role(self, new_role: Role,  group: StudentGroup | None = None, subgroup: int | None = None) -> None:
         if not isinstance(new_role, Role):
             raise InvalidUserStateError("new_role должен быть экземпляром класса Role")
@@ -108,14 +116,18 @@ class User:
         self.__role = new_role
         self.__group = group
         self.__subgroup = subgroup
-
+    '''
+    Изменение учебной группы пользователя
+    '''
     def change_group(self, new_group: StudentGroup) -> None:
         if self.__role not in GROUP_ROLES:
             raise InvalidUserStateError("Менять группу могут только студент и староста")
         if  not isinstance(new_group, StudentGroup):
             raise InvalidUserStateError("new_group должен быть экземпляром класса StudentGroup")
         self.__group = new_group
-
+    '''
+    Изменение подгруппы пользователя
+    '''
     def change_subgroup(self, new_subgroup: int ) -> None:
         if self.__role not in GROUP_ROLES:
             raise InvalidSubgroupError("Менять подгруппу могут только студент и староста")
