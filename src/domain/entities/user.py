@@ -39,8 +39,8 @@ class User:
         if role in GROUP_ROLES:
             if group is None:
                 raise InvalidUserStateError("Пользователи с ролью STUDENT или ELDER должны иметь группу")
-            if subgroup not in (1,2,3,4,5,6,7,8,9,10):
-                raise InvalidSubgroupError("subgroup должен быть числом от 1 до 10")
+            if (not isinstance(subgroup, int) or isinstance(subgroup, bool) or not 1 <= subgroup <= 10):
+                raise InvalidSubgroupError("subgroup должен быть целым числом от 1 до 10") 
         elif subgroup is not None:
             raise InvalidSubgroupError("Пользователи без роли STUDENT или ELDER не могут иметь подгруппу")
         if username is not None and not isinstance(username, str):
@@ -80,6 +80,49 @@ class User:
     @property
     def newsletter_enabled(self) -> bool:
         return self.__newsletter_enabled
+    '''
+    Разрешение на получение рассылки
+    '''
+    def enable_newsletter(self) -> None:
+        self.__newsletter_enabled = True
+    '''
+    Запрет на получение рассылки
+    '''
+    def disable_newsletter(self) -> None:
+        self.__newsletter_enabled = False
+
+    def change_role(self, new_role: Role,  group: StudentGroup | None = None, subgroup: int | None = None) -> None:
+        if not isinstance(new_role, Role):
+            raise InvalidUserStateError("new_role должен быть экземпляром класса Role")
+        if new_role in GROUP_ROLES:
+            if not isinstance(group, StudentGroup):
+                raise InvalidUserStateError("Пользователи с ролью STUDENT или ELDER должны иметь группу")
+            if not isinstance(subgroup, int) or isinstance(subgroup, bool)or not 1 <= subgroup <= 10:
+                raise InvalidSubgroupError("new_subgroup должен быть числом от 1 до 10 или None")
+        else:
+            if group is not None:
+                raise InvalidUserStateError("Эта роль не может иметь учебную группу")
+            if subgroup is not None:
+                raise InvalidSubgroupError("Эта роль не может иметь подгруппу")
+
+        self.__role = new_role
+        self.__group = group
+        self.__subgroup = subgroup
+
+    def change_group(self, new_group: StudentGroup) -> None:
+        if self.__role not in GROUP_ROLES:
+            raise InvalidUserStateError("Менять группу могут только студент и староста")
+        if  not isinstance(new_group, StudentGroup):
+            raise InvalidUserStateError("new_group должен быть экземпляром класса StudentGroup")
+        self.__group = new_group
+
+    def change_subgroup(self, new_subgroup: int ) -> None:
+        if self.__role not in GROUP_ROLES:
+            raise InvalidSubgroupError("Менять подгруппу могут только студент и староста")
+        if not isinstance(new_subgroup, int) or isinstance(new_subgroup, bool)or not 1 <= new_subgroup <= 10:
+            raise InvalidSubgroupError("new_subgroup должен быть числом от 1 до 10")
+        self.__subgroup = new_subgroup
+        
 
         
 

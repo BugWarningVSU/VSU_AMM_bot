@@ -212,6 +212,163 @@ class UserTestCase(unittest.TestCase):
                 newsletter_enabled="yes",  # type: ignore[arg-type]
             )
 
+    def test_disable_newsletter(self) -> None:
+        user = User(
+                   chat_id=118,
+                   username=None,
+                   role=Role.GUEST,
+                   newsletter_enabled=True,
+        )
+
+        self.assertTrue(user.newsletter_enabled)
+
+        user.disable_newsletter()
+
+        self.assertFalse(user.newsletter_enabled)
+
+    def test_enable_newsletter(self) -> None:
+        user = User(
+                   chat_id=119,
+                   username=None,
+                   role=Role.GUEST,
+                   newsletter_enabled=False,
+        )
+
+        self.assertFalse(user.newsletter_enabled)
+
+        user.enable_newsletter()
+
+        self.assertTrue(user.newsletter_enabled)
+    def test_change_guest_role_to_student(self) -> None:
+        user = User(
+                    chat_id=120,
+                    username=None,
+                    role=Role.GUEST,
+        )
+
+        user.change_role(
+                    new_role=Role.STUDENT,
+                    group=self.group,
+                    subgroup=3,
+        )
+
+        self.assertEqual(user.role, Role.STUDENT)
+        self.assertEqual(user.group, self.group)
+        self.assertEqual(user.subgroup, 3)
+
+    def test_change_student_role_to_guest(self) -> None:
+        user = User(
+            chat_id=121,
+            username=None,
+            role=Role.STUDENT,
+            group=self.group,
+            subgroup=3,
+        )
+
+        user.change_role(Role.GUEST)
+
+        self.assertEqual(user.role, Role.GUEST)
+        self.assertIsNone(user.group)
+        self.assertIsNone(user.subgroup)
+
+    def test_role_change_requires_group(self) -> None:
+        user = User(
+            chat_id=122,
+            username=None,
+            role=Role.GUEST,
+        )
+
+        with self.assertRaises(InvalidUserStateError):
+            user.change_role(
+                new_role=Role.STUDENT,
+                subgroup=1,
+            )
+
+        self.assertEqual(user.role, Role.GUEST)
+        self.assertIsNone(user.group)
+        self.assertIsNone(user.subgroup)
+
+    def test_guest_role_rejects_group(self) -> None:
+        user = User(
+            chat_id=123,
+            username=None,
+            role=Role.GUEST,
+        )
+
+        with self.assertRaises(InvalidUserStateError):
+            user.change_role(
+                new_role=Role.GUEST,
+                group=self.group,
+            )
+
+        self.assertEqual(user.role, Role.GUEST)
+        self.assertIsNone(user.group)
+
+    def test_change_group(self) -> None:
+        user = User(
+            chat_id=124,
+            username=None,
+            role=Role.STUDENT,
+            group=self.group,
+            subgroup=1,
+        )
+        new_group = StudentGroup(2, "ПМИ", "2")
+
+        user.change_group(new_group)
+
+        self.assertEqual(user.group, new_group)
+
+    def test_guest_cannot_change_group(self) -> None:
+        user = User(
+            chat_id=125,
+            username=None,
+            role=Role.GUEST,
+        )
+
+        with self.assertRaises(InvalidUserStateError):
+            user.change_group(self.group)
+
+        self.assertIsNone(user.group)
+
+    def test_change_subgroup(self) -> None:
+        user = User(
+            chat_id=126,
+            username=None,
+            role=Role.STUDENT,
+            group=self.group,
+            subgroup=1,
+        )
+
+        user.change_subgroup(10)
+
+        self.assertEqual(user.subgroup, 10)
+
+    def test_invalid_subgroup_change_preserves_state(self) -> None:
+        user = User(
+            chat_id=127,
+            username=None,
+            role=Role.STUDENT,
+            group=self.group,
+            subgroup=1,
+        )
+
+        for subgroup in (None, "1", True, 0, 11):
+            with self.subTest(subgroup=subgroup):
+                with self.assertRaises(InvalidSubgroupError):
+                    user.change_subgroup(subgroup)  # type: ignore[arg-type]
+
+                self.assertEqual(user.subgroup, 1)
+
+    def test_constructor_rejects_boolean_subgroup(self) -> None:
+        with self.assertRaises(InvalidSubgroupError):
+            User(
+                chat_id=128,
+                username=None,
+                role=Role.STUDENT,
+                group=self.group,
+                subgroup=True,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
