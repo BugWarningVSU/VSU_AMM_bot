@@ -134,6 +134,19 @@ class User:
         if not isinstance(new_subgroup, int) or isinstance(new_subgroup, bool)or not 1 <= new_subgroup <= 10:
             raise InvalidSubgroupError("new_subgroup должен быть числом от 1 до 10")
         self.__subgroup = new_subgroup
+
+    def change_username(self,new_username: str | None,) -> None:
+        """Change the current Telegram username."""
+
+        if (new_username is not None and not isinstance(new_username, str)):
+            raise InvalidUserStateError(
+                "new_username должен быть строкой или None"
+            )
+
+        if new_username is not None:
+            new_username = new_username.strip() or None
+
+        self.__username = new_username
         
 
         

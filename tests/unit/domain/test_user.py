@@ -369,6 +369,51 @@ class UserTestCase(unittest.TestCase):
                 subgroup=True,
             )
 
+    def test_change_username(self) -> None:
+        user = User(
+            123,
+            "old_username",
+            Role.GUEST,
+        )
+
+        user.change_username("  new_username  ")
+
+        self.assertEqual(user.username, "new_username")
+
+    def test_empty_changed_username_becomes_none(self) -> None:
+        user = User(
+            123,
+            "old_username",
+            Role.GUEST,
+        )
+
+        user.change_username("   ")
+
+        self.assertIsNone(user.username)
+
+
+    def test_invalid_username_change_preserves_state(self) -> None:
+        user = User(
+            123,
+            "old_username",
+            Role.GUEST,
+        )
+
+        with self.assertRaises(InvalidUserStateError):
+            user.change_username(456)
+
+        self.assertEqual(user.username, "old_username")
+
+    def test_change_username_to_none(self) -> None:
+        user = User(
+            123,
+            "old_username",
+            Role.GUEST,
+        )
+
+        user.change_username(None)
+
+        self.assertIsNone(user.username)
 
 if __name__ == "__main__":
     unittest.main()

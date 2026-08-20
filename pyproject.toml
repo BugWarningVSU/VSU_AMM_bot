@@ -7,8 +7,8 @@ name = "vsu-amm-bot"
 version = "0.1.0"
 description = "Telegram bot for students of the VSU Faculty of Applied Mathematics, Informatics and Mechanics"
 readme = "README.md"
-requires-python = ">=3.12"
-dependencies = []
+requires-python = ">=3.11"
+dependencies = ["psycopg[binary]>=3.2,<4","aiogram>=3.30,<4",]
 
 [project.optional-dependencies]
 dev = [
@@ -26,7 +26,7 @@ pythonpath = ["."]
 addopts = "-ra --strict-markers"
 
 [tool.ruff]
-target-version = "py312"
+target-version = "py311"
 line-length = 100
 
 [tool.ruff.lint]
